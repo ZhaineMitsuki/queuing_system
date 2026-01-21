@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: postgres-db
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppassword
+    volumes:
+    - pgdata:/var/lib/postgresql/data
+    ports:
+    - "5432:5432"
+
+  backend:
+    build: ./backend
+    container_name: backend-api
+    env_file:
+    - ./backend/.env
+    ports:
+    - "5000:5000"
+    depends_on:
+    - db
+
+  frontend:
+    build: ./frontend
+    container_name: frontend-app
+    ports:
+    - "5173:5173"
+    depends_on:
+    - backend
+
+volumes:
+  pgdata:
